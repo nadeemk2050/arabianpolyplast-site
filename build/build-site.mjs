@@ -111,7 +111,8 @@ const orgLd = {
 };
 
 function productLd(p) {
-  return {
+  const pageUrl = url('/products/' + p.slug + '.html');
+  const ld = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: p.name,
@@ -119,12 +120,33 @@ function productLd(p) {
     brand: { '@type': 'Brand', name: SITE.shortName },
     category: 'Recycled plastic raw material',
     areaServed: ['Oman', 'GCC', 'Worldwide'],
-    url: url('/products/' + p.slug + '.html')
+    itemCondition: 'https://schema.org/UsedCondition',
+    url: pageUrl
   };
+  if (photo(p.slug, 900)) ld.image = url('/assets/photos/' + p.slug + '-900.webp');
+  // Google rejects a Product that carries none of offers / review / aggregateRating.
+  // Lots are quoted after inspection, so publish the commercial terms we can state
+  // honestly instead of inventing a price or a rating.
+  ld.offers = {
+    '@type': 'Offer',
+    url: pageUrl,
+    priceCurrency: 'USD',
+    businessFunction: 'http://purl.org/goodrelations/v1#Sell',
+    seller: { '@type': 'Organization', name: SITE.name, url: url('/') },
+    areaServed: ['Oman', 'GCC', 'Worldwide'],
+    priceSpecification: {
+      '@type': 'PriceSpecification',
+      priceCurrency: 'USD',
+      valueAddedTaxIncluded: false,
+      description: 'Quoted per lot after inspection; FOB Sohar or Muscat, CFR and CIF worldwide.'
+    }
+  };
+  return ld;
 }
 
 function arProductLd(p, a) {
-  return {
+  const pageUrl = url('/ar/products/' + p.slug);
+  const ld = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: a.name,
@@ -133,8 +155,27 @@ function arProductLd(p, a) {
     category: 'مواد بلاستيكية معاد تدويرها',
     inLanguage: 'ar',
     areaServed: ['Oman', 'GCC', 'Worldwide'],
-    url: url('/ar/products/' + p.slug)
+    itemCondition: 'https://schema.org/UsedCondition',
+    url: pageUrl
   };
+  if (photo(p.slug, 900)) ld.image = url('/assets/photos/' + p.slug + '-900.webp');
+  // Same rule as the English page: a Product needs offers, review or
+  // aggregateRating, and every lot is quoted after inspection.
+  ld.offers = {
+    '@type': 'Offer',
+    url: pageUrl,
+    priceCurrency: 'USD',
+    businessFunction: 'http://purl.org/goodrelations/v1#Sell',
+    seller: { '@type': 'Organization', name: SITE.name, url: url('/') },
+    areaServed: ['Oman', 'GCC', 'Worldwide'],
+    priceSpecification: {
+      '@type': 'PriceSpecification',
+      priceCurrency: 'USD',
+      valueAddedTaxIncluded: false,
+      description: 'يُسعَّر كل شحنة بعد المعاينة؛ FOB صحار أو مسقط، وCFR وCIF عالميًا.'
+    }
+  };
+  return ld;
 }
 
 function faqLd() {
@@ -1194,3 +1235,43 @@ if (uniq.failures.length) {
   process.exit(1);
 }
 console.log('  OK - every material page is distinct.');
+
+// ============================================================================
+// STRUCTURED DATA GUARD
+// ============================================================================
+// Search Console reports a critical issue for any Product that carries none of
+// offers / review / aggregateRating, so the build refuses to ship one.
+const ldIssues = [];
+const htmlFiles = [];
+(function walk(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) walk(full);
+    else if (e.name.endsWith('.html')) htmlFiles.push(full);
+  }
+})(DIST);
+for (const file of htmlFiles) {
+  const html = fs.readFileSync(file, 'utf8');
+  for (const chunk of html.split('<script type="application/ld+json">').slice(1)) {
+    const raw = chunk.split('</script>')[0];
+    let obj;
+    try {
+      obj = JSON.parse(raw);
+    } catch {
+      ldIssues.push(path.basename(file) + ': unparseable JSON-LD');
+      continue;
+    }
+    for (const it of Array.isArray(obj) ? obj : [obj]) {
+      if (it && it['@type'] === 'Product' && !(it.offers || it.review || it.aggregateRating)) {
+        ldIssues.push(path.basename(file) + ': Product without offers/review/aggregateRating');
+      }
+    }
+  }
+}
+console.log('');
+console.log('--- Structured data (' + htmlFiles.length + ' pages) ---');
+if (ldIssues.length) {
+  for (const x of [...new Set(ldIssues)]) console.error('  FAIL ' + x);
+  process.exit(1);
+}
+console.log('  OK - every Product declares offers.');

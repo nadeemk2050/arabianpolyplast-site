@@ -198,6 +198,27 @@ export function listingLd(l: Listing) {
 			seller: { '@type': 'Organization', name: l.seller.name, telephone: l.seller.phone },
 			areaServed: l.country
 		};
+	} else {
+		// Google rejects a Product that carries none of offers / review /
+		// aggregateRating. Most lots are quoted per specification, so state the
+		// terms we can state honestly rather than inventing a price.
+		product.offers = {
+			'@type': 'Offer',
+			priceCurrency: l.currency || 'USD',
+			businessFunction:
+				l.type === 'wanted'
+					? 'http://purl.org/goodrelations/v1#Buy'
+					: 'http://purl.org/goodrelations/v1#Sell',
+			url: canonical('/listing/' + l.slug),
+			validThrough: l.expiresAt,
+			seller: { '@type': 'Organization', name: l.seller.name, telephone: l.seller.phone },
+			areaServed: l.country,
+			priceSpecification: {
+				'@type': 'PriceSpecification',
+				priceCurrency: l.currency || 'USD',
+				description: 'Quoted per lot; price agreed on inspection.'
+			}
+		};
 	}
 	return product;
 }
