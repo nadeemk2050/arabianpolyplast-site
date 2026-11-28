@@ -15,6 +15,7 @@ import { DEEP } from './deep/index.mjs';
 import { AR_DEEP } from './deep/ar.mjs';
 import { GUIDES } from './deep/guides.mjs';
 import { AR_NAV } from './content.mjs';
+import { checkUniqueness } from './check-uniqueness.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -26,6 +27,31 @@ const esc = (s) => String(s == null ? '' : s)
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 const today = new Date().toISOString().slice(0, 10);
+
+// The market only publishes a material page while it has live stock, so the
+// "see live lots" link is decided by the market's sitemap, not hard-coded.
+async function fetchMarketMaterials() {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 6000);
+    const res = await fetch('https://market.arabianpolyplast.com/sitemap.xml', { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!res.ok) return new Set();
+    const xml = await res.text();
+    const prefix = 'market.arabianpolyplast.com/materials/';
+    return new Set(
+      xml
+        .split('<loc>')
+        .map((chunk) => chunk.split('</loc>')[0].trim())
+        .filter((u) => u.includes(prefix))
+        .map((u) => u.slice(u.indexOf(prefix) + prefix.length))
+        .filter((slug) => slug.length > 0)
+    );
+  } catch {
+    return new Set();
+  }
+}
+const MARKET_MATERIALS = process.env.SKIP_MARKET_LINKS ? new Set() : await fetchMarketMaterials();
 const CSS = fs.readFileSync(path.join(SRC, 'styles.css'), 'utf8');
 
 // Photos are optional. build/photos.mjs writes src/photos/<name>-{450,900,1600}.webp;
@@ -699,6 +725,9 @@ ${related ? `<h2>Related grades</h2>\n<ul class="tick">${related}</ul>` : ''}
 function productPage(p) {
   const others = PRODUCTS.filter(x => x.slug !== p.slug).slice(0, 3);
   const deep = DEEP[p.slug] || null;
+  const marketCard = MARKET_MATERIALS.has(p.slug)
+    ? `<div class="card"><h3>Live lots on the market</h3><p>Current listed lots of ${esc(p.name)} with quantity, packing and loading terms.</p><p><a class="btn btn-primary" href="https://market.arabianpolyplast.com/materials/${p.slug}">See live lots</a></p></div>`
+    : '';
   const shot = photoTag(p.slug, `${p.name} — Arabian Polyplast, Barka, Oman`, '(max-width:760px) 100vw, 900px');
   const body = `
 <section class="page-head"><div class="wrap">
@@ -716,6 +745,7 @@ ${shot ? `<section class="photo-band"><div class="wrap"><figure>${shot}</figure>
   <div>
     <div class="card"><h3>Typical applications</h3><ul class="tick">${p.uses.map(u => `<li>${esc(u)}</li>`).join('')}</ul></div>
     <div class="card"><h3>Ask for this material</h3><p>Share quantity, destination port and any specification requirements.</p><p><a class="btn btn-primary" href="/contact?material=${encodeURIComponent(p.name)}">Request a quote</a></p></div>
+    ${marketCard}
   </div>
 </div></section>
 ${deep ? deepSections(p, deep) : ''}
@@ -1146,3 +1176,21 @@ function lintSeo(distDir) {
 }
 
 lintSeo(DIST);
+
+// ============================================================================
+// MATERIAL PAGE UNIQUENESS GUARD
+// ============================================================================
+// A new domain with fifteen pages that repeat each other reads as one thin
+// template to Google ("Crawled - currently not indexed"). This fails the build
+// when any two material pages share 40% or more of their body text.
+const uniq = checkUniqueness(DIST);
+const worst = uniq.pairs[0];
+console.log('');
+console.log('--- Material page uniqueness (' + uniq.pages.length + ' pages) ---');
+if (worst) console.log('  worst pair: ' + (worst.score * 100).toFixed(1) + '%  ' + worst.a + ' vs ' + worst.b);
+if (uniq.failures.length) {
+  for (const x of uniq.failures) console.error('  FAIL ' + (x.score * 100).toFixed(1) + '%  ' + x.a + ' vs ' + x.b);
+  console.error('  Rewrite the shared sentences before deploying.');
+  process.exit(1);
+}
+console.log('  OK - every material page is distinct.');
