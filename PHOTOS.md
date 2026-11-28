@@ -39,3 +39,14 @@ Daylight, no filter, no people's faces without permission, 3–8 photos per mate
 
 When the files are in place, tell the agent and the alt text, `image-optimisation` and
 `alt-text` steps get closed with the real numbers.
+
+## What the build does with them
+
+Nothing else to wire up. Once `src/photos/<slug>-900.webp` exists:
+
+- the page shows the photo under the title (lazy-loaded, real width/height, CLS 0);
+- `og:image` and `twitter:image` switch from the brand card to that photo, so
+  WhatsApp and LinkedIn previews show the material, not the logo;
+- `Product` structured data gains an `image`;
+- `sitemap.xml` gains an `<image:image>` entry for the page, so Google Images finds it;
+- the build log lists any material page that still has no photo.

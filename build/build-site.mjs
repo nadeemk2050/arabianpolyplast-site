@@ -62,6 +62,13 @@ const PHOTO_MANIFEST = (() => {
   catch (e) { return {}; }
 })();
 const photo = (name, width) => fs.existsSync(path.join(PHOTO_DIR, `${name}-${width}.webp`));
+
+// The social preview image for a page: its own photo once one has been shot,
+// otherwise the layout falls back to the brand card.
+function pageImage(name, alt) {
+  const v = (PHOTO_MANIFEST[name] || { variants: [] }).variants.find((x) => x.width === 900);
+  return v ? { url: '/assets/photos/' + name + '-900.webp', width: v.width, height: v.height, alt } : undefined;
+}
 function photoTag(name, alt, sizes, eager) {
   if (!photo(name, 900)) return '';
   const widths = [450, 900, 1600].filter(w => photo(name, w));
@@ -227,7 +234,13 @@ function breadcrumbLd(items) {
 const ld = (obj) => '<script type="application/ld+json">' + JSON.stringify(obj) + '</script>';
 
 // ---------------------------------------------------------------- layout
-function head({ title, desc, canonical, dir = 'ltr', hreflang }) {
+function head({ title, desc, canonical, dir = 'ltr', hreflang, image }) {
+  const ogImage = image || {
+    url: '/assets/og-image.png',
+    width: 1200,
+    height: 630,
+    alt: SITE.shortName + ' — plastic and metal scrap buyers, suppliers and exporters in Oman'
+  };
   return `<!doctype html>
 <html lang="${dir === 'rtl' ? 'ar' : 'en'}" dir="${dir}">
 <head>
@@ -242,12 +255,12 @@ ${hreflang ? `<link rel="alternate" hreflang="en" href="${esc(hreflang.en)}">\n<
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(canonical)}">
-<meta property="og:image" content="${esc(url('/assets/og-image.png'))}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${esc(SITE.shortName)} — plastic and metal scrap buyers, suppliers and exporters in Oman">
+<meta property="og:image" content="${esc(url(ogImage.url))}">
+<meta property="og:image:width" content="${ogImage.width}">
+<meta property="og:image:height" content="${ogImage.height}">
+<meta property="og:image:alt" content="${esc(ogImage.alt)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="${esc(url('/assets/og-image.png'))}">
+<meta name="twitter:image" content="${esc(url(ogImage.url))}">
 <meta name="theme-color" content="#0f3d3a">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <style>${CSS}</style>
@@ -795,6 +808,7 @@ ${deep ? deepSections(p, deep) : ''}
     title: p.seoTitle || (p.name + ' from Oman — specification & supply | Arabian Polyplast'),
     desc: p.seoDesc || (p.card + ' Supplied by Arabian Polyplast Trading LLC, Barka, Oman.'),
     canonical: url('/products/' + p.slug + '.html'),
+    image: pageImage(p.slug, p.name + ' — Arabian Polyplast, Barka, Oman'),
     ...(AR_DEEP[p.slug] ? { hreflang: { en: url('/products/' + p.slug), ar: url('/ar/products/' + p.slug) } } : {})
   }, body + '\n' + ld(productLd(p)) + '\n' + ld(breadcrumbLd([
     { name: 'Home', href: '/' }, { name: 'Materials', href: '/products/' }, { name: p.name, href: '/products/' + p.slug }
@@ -847,6 +861,7 @@ ${ctaBand()}`;
     title: a.title,
     desc: a.desc,
     canonical: url('/ar/products/' + p.slug),
+    image: pageImage(p.slug, a.name + ' — أرابيان بولي بلاست، بركاء، عُمان'),
     dir: 'rtl',
     hreflang: { en: url('/products/' + p.slug), ar: url('/ar/products/' + p.slug) }
   }, body + '\n' + ld(arProductLd(p, a)) + '\n' + ld(breadcrumbLd([
@@ -1068,16 +1083,22 @@ write('ar/contact.html', arContact());
 write('404.html', notFound());
 
 // sitemap
+const photoUrlFor = (name) => {
+  const v = (PHOTO_MANIFEST[name] || { variants: [] }).variants.find((x) => x.width === 900);
+  return v ? url('/assets/photos/' + name + '-900.webp') : null;
+};
 const pages = [
-  ['/', '1.0'], ['/products/', '0.9'], ['/contact.html', '0.8'], ['/sell-scrap.html', '0.8'],
+  ['/', '1.0', photoUrlFor('hero')], ['/products/', '0.9'], ['/contact.html', '0.8'], ['/sell-scrap.html', '0.8'],
   ['/scrap-oman.html', '0.8'], ['/about.html', '0.7'], ['/services.html', '0.7'], ['/quality.html', '0.6'], ['/faq.html', '0.6'],
   ['/privacy.html', '0.3'], ['/terms.html', '0.3'], ['/cookies.html', '0.3'],
   ['/ar/', '0.8'], ['/ar/contact.html', '0.6'], ['/guides/', '0.7']
-].concat(PRODUCTS.map(p => ['/products/' + p.slug + '.html', '0.8']))
-  .concat(Object.keys(AR_DEEP).map(slug => ['/ar/products/' + slug + '.html', '0.7']))
+].concat(PRODUCTS.map(p => ['/products/' + p.slug + '.html', '0.8', photoUrlFor(p.slug)]))
+  .concat(Object.keys(AR_DEEP).map(slug => ['/ar/products/' + slug + '.html', '0.7', photoUrlFor(slug)]))
   .concat(GUIDES.map(g => ['/guides/' + g.slug + '.html', '0.7']));
-const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  pages.map(([p, pr]) => `  <url><loc>${url(p)}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`).join('\n') +
+// Photos belong in the sitemap too: Google Images finds them faster, and every
+// entry points at the page the photo actually appears on.
+const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
+  pages.map(([p, pr, img]) => '  <url><loc>' + url(p) + '</loc><lastmod>' + today + '</lastmod><priority>' + pr + '</priority>' + (img ? '<image:image><image:loc>' + img + '</image:loc></image:image>' : '') + '</url>').join('\n') +
   '\n</urlset>\n';
 fs.writeFileSync(path.join(DIST, 'sitemap.xml'), sitemap, 'utf8');
 
@@ -1275,3 +1296,17 @@ if (ldIssues.length) {
   process.exit(1);
 }
 console.log('  OK - every Product declares offers.');
+
+// ============================================================================
+// PHOTO COVERAGE
+// ============================================================================
+// Photos are optional, so this never fails the build - it prints the shot list.
+const missingPhotos = PRODUCTS.filter((p) => !photo(p.slug, 900)).map((p) => p.slug);
+console.log('');
+console.log('--- Photos ---');
+if (missingPhotos.length) {
+  console.log('  ' + missingPhotos.length + '/' + PRODUCTS.length + ' material pages have no photo yet:');
+  console.log('  ' + missingPhotos.join(', '));
+} else {
+  console.log('  Every material page has a photo.');
+}
