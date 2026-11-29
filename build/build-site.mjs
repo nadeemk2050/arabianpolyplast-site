@@ -7,6 +7,7 @@
 // No framework, no runtime, no database. Every page is finished HTML so Google
 // gets the full content on the first request.
 // ============================================================================
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -53,6 +54,9 @@ async function fetchMarketMaterials() {
 }
 const MARKET_MATERIALS = process.env.SKIP_MARKET_LINKS ? new Set() : await fetchMarketMaterials();
 const CSS = fs.readFileSync(path.join(SRC, 'styles.css'), 'utf8');
+// /assets is served immutable for a year and app.js is not content-addressed, so a
+// changed file would never reach a returning visitor. Stamp its hash into the URL.
+const JS_HASH = crypto.createHash('sha1').update(fs.readFileSync(path.join(SRC, 'app.js'), 'utf8')).digest('hex').slice(0, 8);
 
 // Photos are optional. build/photos.mjs writes src/photos/<name>-{450,900,1600}.webp;
 // when a name matches a page slug it is used there, and "hero" fills the homepage.
@@ -334,7 +338,7 @@ function footer() {
     <span>Sohar · Muscat · Oman</span>
   </div>
 </footer>
-<script src="/assets/app.js" defer></script>`;
+<script src="/assets/app.js?v=${JS_HASH}" defer></script>`;
 }
 
 function layout(opts, body) {
