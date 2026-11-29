@@ -66,15 +66,30 @@ const photo = (name, width) => fs.existsSync(path.join(PHOTO_DIR, `${name}-${wid
 // The social preview image for a page: its own photo once one has been shot,
 // otherwise the layout falls back to the brand card.
 function pageImage(name, alt) {
-  const v = (PHOTO_MANIFEST[name] || { variants: [] }).variants.find((x) => x.width === 900);
-  return v ? { url: '/assets/photos/' + name + '-900.webp', width: v.width, height: v.height, alt } : undefined;
+  const variants = (PHOTO_MANIFEST[name] || { variants: [] }).variants;
+  // Prefer the 1200x630 card; the 900px variant may be a portrait phone shot.
+  const v = variants.find((x) => x.role === 'social') || variants.find((x) => x.file.endsWith('-900.webp'));
+  return v ? { url: '/assets/photos/' + v.file, width: v.width, height: v.height, alt } : undefined;
+}
+// photos.mjs names outputs by the width it asked for, not the width it got: a phone
+// shot only 899px wide is never enlarged, so the 1600, 900 and 450 requests can all
+// land on the same pixel width. Collapse those and describe each file by its real
+// width, otherwise the srcset advertises resolutions the file cannot deliver.
+function photoVariants(name) {
+  const seen = new Map();
+  for (const v of (PHOTO_MANIFEST[name] || { variants: [] }).variants) {
+    if (v.role === 'social') continue;
+    const cur = seen.get(v.width);
+    if (!cur || v.bytes <= cur.bytes) seen.set(v.width, v);
+  }
+  return [...seen.values()].sort((a, b) => a.width - b.width);
 }
 function photoTag(name, alt, sizes, eager) {
-  if (!photo(name, 900)) return '';
-  const widths = [450, 900, 1600].filter(w => photo(name, w));
-  const srcset = widths.map(w => `/assets/photos/${name}-${w}.webp ${w}w`).join(', ');
-  const big = (PHOTO_MANIFEST[name] || { variants: [] }).variants.find(v => v.width === 900) || { width: 900, height: 675 };
-  return `<img src="/assets/photos/${name}-900.webp" srcset="${srcset}" sizes="${sizes}" alt="${esc(alt)}" width="${big.width}" height="${big.height}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
+  const vs = photoVariants(name);
+  if (!vs.length) return '';
+  const main = vs.find((v) => v.file.endsWith('-900.webp')) || vs[vs.length - 1];
+  const srcset = vs.map((v) => `/assets/photos/${v.file} ${v.width}w`).join(', ');
+  return `<img src="/assets/photos/${main.file}" srcset="${srcset}" sizes="${sizes}" alt="${esc(alt)}" width="${main.width}" height="${main.height}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
 }
 const url = (p) => SITE.domain + (p === '/' ? '/' : p.replace(/\.html$/, ''));
 
@@ -375,7 +390,7 @@ function ctaBand() {
 
 // ---------------------------------------------------------------- pages
 function homePage() {
-  const heroShot = photoTag('hero', 'Arabian Polyplast scrap yard in Barka, Oman — baled plastic and sorted metal ready for loading', '(max-width:980px) 100vw, 520px', true);
+  const heroShot = photoTag('hero', 'The Arabian Polyplast Trading L.L.C. sign at our scrap yard in Barka, Oman — buyers of plastic, rubber, paper and metal waste', '(max-width:980px) 100vw, 520px', true);
   const body = `
 <section class="hero">
   <div class="wrap hero-inner">
@@ -441,7 +456,8 @@ ${ctaBand()}`;
     title: 'Plastic Scrap in Oman | Buyers of PET, HDPE, PVC & Metal',
     desc: SITE.description,
     canonical: url('/'),
-    hreflang: { en: url('/'), ar: url('/ar/') }
+    hreflang: { en: url('/'), ar: url('/ar/') },
+    image: pageImage('hero', 'The Arabian Polyplast Trading L.L.C. sign at our scrap yard in Barka, Oman')
   }, body + '\n' + ld(orgLd) + '\n' + ld(websiteLd));
 }
 
@@ -764,7 +780,7 @@ function productPage(p) {
   const marketCard = MARKET_MATERIALS.has(p.slug)
     ? `<div class="card"><h3>Live lots on the market</h3><p>Current listed lots of ${esc(p.name)} with quantity, packing and loading terms.</p><p><a class="btn btn-primary" href="https://market.arabianpolyplast.com/materials/${p.slug}">See live lots</a></p></div>`
     : '';
-  const shot = photoTag(p.slug, `${p.name} — Arabian Polyplast, Barka, Oman`, '(max-width:760px) 100vw, 900px');
+  const shot = photoTag(p.slug, `${p.name} for sale from Arabian Polyplast, Barka, Oman — sorting and processing yard`, '(max-width:760px) 100vw, 900px');
   const body = `
 <section class="page-head"><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/products/">Materials</a><span>/</span><span>${esc(p.name)}</span></nav>
@@ -799,7 +815,7 @@ ${deep ? deepSections(p, deep) : ''}
 
 function arProductPage(p) {
   const a = AR_DEEP[p.slug];
-  const shot = photoTag(p.slug, `${a.name} — Arabian Polyplast، بركاء، عُمان`, '(max-width:760px) 100vw, 900px');
+  const shot = photoTag(p.slug, `${a.name} — أرابيان بولي بلاست، ساحة الفرز في بركاء، عُمان`, '(max-width:760px) 100vw, 900px');
   const related = PRODUCTS.filter(x => x.slug !== p.slug && AR_DEEP[x.slug]).slice(0, 3);
 
   const secs = a.sections.map(s => {
@@ -1066,8 +1082,8 @@ write('404.html', notFound());
 
 // sitemap
 const photoUrlFor = (name) => {
-  const v = (PHOTO_MANIFEST[name] || { variants: [] }).variants.find((x) => x.width === 900);
-  return v ? url('/assets/photos/' + name + '-900.webp') : null;
+  const v = (PHOTO_MANIFEST[name] || { variants: [] }).variants.find((x) => x.file.endsWith('-900.webp'));
+  return v ? url('/assets/photos/' + v.file) : null;
 };
 const pages = [
   ['/', '1.0', photoUrlFor('hero')], ['/products/', '0.9'], ['/contact.html', '0.8'], ['/sell-scrap.html', '0.8'],

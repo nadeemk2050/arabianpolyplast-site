@@ -228,9 +228,11 @@ ul,ol{margin:0 0 1em;padding-left:1.2em}
 /* photography */
 .photo-band{padding:0 0 8px}
 .photo-band figure{margin:0}
-.photo-band img{width:100%;height:auto;display:block;border-radius:var(--radius);background:var(--sand-2)}
+/* Phone shots arrive portrait; without a ratio they render several screens tall.
+   Crop to a stable band and let object-position pick what stays. */
+.photo-band img{width:100%;height:auto;aspect-ratio:16/9;max-height:520px;display:block;border-radius:var(--radius);background:var(--sand-2);object-fit:cover;object-position:center}
 .hero-photo{margin:0}
-.hero-photo img{width:100%;height:auto;display:block;border-radius:calc(var(--radius) + 6px);box-shadow:var(--shadow);object-fit:cover}
+.hero-photo img{width:100%;height:auto;aspect-ratio:4/3;max-height:520px;display:block;border-radius:calc(var(--radius) + 6px);box-shadow:var(--shadow);object-fit:cover;object-position:center 32%}
 @media (max-width:980px){.photo-band{padding-top:8px}}
 
 .map-embed{margin:14px 0 12px;border-radius:12px;overflow:hidden;border:1px solid var(--line);line-height:0}

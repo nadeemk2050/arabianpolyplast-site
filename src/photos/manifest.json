@@ -1,0 +1,205 @@
+{
+  "hdpe-scrap": {
+    "source": "hdpe-scrap.jpg",
+    "original": {
+      "width": 899,
+      "height": 506,
+      "bytes": 189661
+    },
+    "variants": [
+      {
+        "width": 450,
+        "height": 253,
+        "bytes": 34022,
+        "file": "hdpe-scrap-450.webp"
+      },
+      {
+        "width": 899,
+        "height": 506,
+        "bytes": 104548,
+        "file": "hdpe-scrap-900.webp"
+      },
+      {
+        "width": 1200,
+        "height": 630,
+        "bytes": 140598,
+        "file": "hdpe-scrap-og.webp",
+        "role": "social"
+      }
+    ]
+  },
+  "hdpe100-scrap": {
+    "source": "hdpe100-scrap.jpg",
+    "original": {
+      "width": 899,
+      "height": 1599,
+      "bytes": 163655
+    },
+    "variants": [
+      {
+        "width": 450,
+        "height": 800,
+        "bytes": 38292,
+        "file": "hdpe100-scrap-450.webp"
+      },
+      {
+        "width": 899,
+        "height": 1599,
+        "bytes": 104100,
+        "file": "hdpe100-scrap-900.webp"
+      },
+      {
+        "width": 1200,
+        "height": 630,
+        "bytes": 29274,
+        "file": "hdpe100-scrap-og.webp",
+        "role": "social"
+      }
+    ]
+  },
+  "hero": {
+    "source": "hero.jpg",
+    "original": {
+      "width": 899,
+      "height": 1599,
+      "bytes": 133814
+    },
+    "variants": [
+      {
+        "width": 450,
+        "height": 800,
+        "bytes": 28100,
+        "file": "hero-450.webp"
+      },
+      {
+        "width": 899,
+        "height": 1599,
+        "bytes": 84680,
+        "file": "hero-900.webp"
+      },
+      {
+        "width": 1200,
+        "height": 630,
+        "bytes": 21486,
+        "file": "hero-og.webp",
+        "role": "social"
+      }
+    ]
+  },
+  "pet-flakes": {
+    "source": "pet-flakes.jpg",
+    "original": {
+      "width": 899,
+      "height": 1599,
+      "bytes": 150350
+    },
+    "variants": [
+      {
+        "width": 450,
+        "height": 800,
+        "bytes": 39754,
+        "file": "pet-flakes-450.webp"
+      },
+      {
+        "width": 899,
+        "height": 1599,
+        "bytes": 94686,
+        "file": "pet-flakes-900.webp"
+      },
+      {
+        "width": 1200,
+        "height": 630,
+        "bytes": 45326,
+        "file": "pet-flakes-og.webp",
+        "role": "social"
+      }
+    ]
+  },
+  "pvc-pipe-scrap": {
+    "source": "pvc-pipe-scrap.jpg",
+    "original": {
+      "width": 899,
+      "height": 1599,
+      "bytes": 209135
+    },
+    "variants": [
+      {
+        "width": 450,
+        "height": 800,
+        "bytes": 57058,
+        "file": "pvc-pipe-scrap-450.webp"
+      },
+      {
+        "width": 899,
+        "height": 1599,
+        "bytes": 140008,
+        "file": "pvc-pipe-scrap-900.webp"
+      },
+      {
+        "width": 1200,
+        "height": 630,
+        "bytes": 59424,
+        "file": "pvc-pipe-scrap-og.webp",
+        "role": "social"
+      }
+    ]
+  },
+  "pvc-scrap": {
+    "source": "pvc-scrap.jpg",
+    "original": {
+      "width": 899,
+      "height": 1599,
+      "bytes": 296581
+    },
+    "variants": [
+      {
+        "width": 450,
+        "height": 800,
+        "bytes": 99350,
+        "file": "pvc-scrap-450.webp"
+      },
+      {
+        "width": 899,
+        "height": 1599,
+        "bytes": 251992,
+        "file": "pvc-scrap-900.webp"
+      },
+      {
+        "width": 1200,
+        "height": 630,
+        "bytes": 131022,
+        "file": "pvc-scrap-og.webp",
+        "role": "social"
+      }
+    ]
+  },
+  "upvc-profile-scrap": {
+    "source": "upvc-profile-scrap.jpg",
+    "original": {
+      "width": 899,
+      "height": 1599,
+      "bytes": 130996
+    },
+    "variants": [
+      {
+        "width": 450,
+        "height": 800,
+        "bytes": 27546,
+        "file": "upvc-profile-scrap-450.webp"
+      },
+      {
+        "width": 899,
+        "height": 1599,
+        "bytes": 68650,
+        "file": "upvc-profile-scrap-900.webp"
+      },
+      {
+        "width": 1200,
+        "height": 630,
+        "bytes": 31104,
+        "file": "upvc-profile-scrap-og.webp",
+        "role": "social"
+      }
+    ]
+  }
+}
