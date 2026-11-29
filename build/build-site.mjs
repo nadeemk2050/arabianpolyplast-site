@@ -84,6 +84,18 @@ const url = (p) => SITE.domain + (p === '/' ? '/' : p.replace(/\.html$/, ''));
 const mail = esc(SITE.email).replace(/@/g, '&#64;');
 
 // ---------------------------------------------------------------- structured data
+// WebSite entity: the name of the site itself, separate from the company. This is
+// what a brand-name search resolves against.
+const websiteLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.name,
+  alternateName: SITE.shortName,
+  url: url('/'),
+  inLanguage: ['en', 'ar'],
+  publisher: { '@type': 'Organization', name: SITE.name, url: url('/') }
+};
+
 const orgLd = {
   '@context': 'https://schema.org',
   '@type': ['Organization', 'LocalBusiness'],
@@ -119,35 +131,21 @@ const orgLd = {
 
 function productLd(p) {
   const pageUrl = url('/products/' + p.slug + '.html');
+  // A lot is quoted after inspection, so there is no price to publish. Google
+  // rejects a Product whose Offer has no price, so the accurate type here is
+  // Service: we buy and supply material, per lot, on agreed terms.
   const ld = {
     '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: p.name,
+    '@type': 'Service',
+    name: p.name + ' supply and purchase',
     description: p.intro,
-    brand: { '@type': 'Brand', name: SITE.shortName },
+    serviceType: 'Plastic and metal scrap trading',
     category: 'Recycled plastic raw material',
     areaServed: ['Oman', 'GCC', 'Worldwide'],
-    itemCondition: 'https://schema.org/UsedCondition',
+    provider: { '@type': 'Organization', name: SITE.name, url: url('/') },
     url: pageUrl
   };
   if (photo(p.slug, 900)) ld.image = url('/assets/photos/' + p.slug + '-900.webp');
-  // Google rejects a Product that carries none of offers / review / aggregateRating.
-  // Lots are quoted after inspection, so publish the commercial terms we can state
-  // honestly instead of inventing a price or a rating.
-  ld.offers = {
-    '@type': 'Offer',
-    url: pageUrl,
-    priceCurrency: 'USD',
-    businessFunction: 'http://purl.org/goodrelations/v1#Sell',
-    seller: { '@type': 'Organization', name: SITE.name, url: url('/') },
-    areaServed: ['Oman', 'GCC', 'Worldwide'],
-    priceSpecification: {
-      '@type': 'PriceSpecification',
-      priceCurrency: 'USD',
-      valueAddedTaxIncluded: false,
-      description: 'Quoted per lot after inspection; FOB Sohar or Muscat, CFR and CIF worldwide.'
-    }
-  };
   return ld;
 }
 
@@ -155,33 +153,17 @@ function arProductLd(p, a) {
   const pageUrl = url('/ar/products/' + p.slug);
   const ld = {
     '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: a.name,
+    '@type': 'Service',
+    name: a.name + ' - توريد وشراء',
     description: a.intro,
-    brand: { '@type': 'Brand', name: SITE.shortName },
+    serviceType: 'تجارة الخردة البلاستيكية والمعدنية',
     category: 'مواد بلاستيكية معاد تدويرها',
     inLanguage: 'ar',
     areaServed: ['Oman', 'GCC', 'Worldwide'],
-    itemCondition: 'https://schema.org/UsedCondition',
+    provider: { '@type': 'Organization', name: SITE.name, url: url('/') },
     url: pageUrl
   };
   if (photo(p.slug, 900)) ld.image = url('/assets/photos/' + p.slug + '-900.webp');
-  // Same rule as the English page: a Product needs offers, review or
-  // aggregateRating, and every lot is quoted after inspection.
-  ld.offers = {
-    '@type': 'Offer',
-    url: pageUrl,
-    priceCurrency: 'USD',
-    businessFunction: 'http://purl.org/goodrelations/v1#Sell',
-    seller: { '@type': 'Organization', name: SITE.name, url: url('/') },
-    areaServed: ['Oman', 'GCC', 'Worldwide'],
-    priceSpecification: {
-      '@type': 'PriceSpecification',
-      priceCurrency: 'USD',
-      valueAddedTaxIncluded: false,
-      description: 'يُسعَّر كل شحنة بعد المعاينة؛ FOB صحار أو مسقط، وCFR وCIF عالميًا.'
-    }
-  };
   return ld;
 }
 
@@ -460,7 +442,7 @@ ${ctaBand()}`;
     desc: SITE.description,
     canonical: url('/'),
     hreflang: { en: url('/'), ar: url('/ar/') }
-  }, body + '\n' + ld(orgLd));
+  }, body + '\n' + ld(orgLd) + '\n' + ld(websiteLd));
 }
 
 function aboutPage() {
@@ -1130,7 +1112,7 @@ fs.writeFileSync(path.join(DIST, '_headers'),
   `/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: geolocation=(), microphone=(), camera=()\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/*.html\n  Cache-Control: public, max-age=0, must-revalidate\n`, 'utf8');
 
 fs.writeFileSync(path.join(DIST, '_redirects'),
-  `/home / 301\n/index.html / 301\n/products /products/ 301\n/ar /ar/ 301\n` +
+  `/favicon.ico /assets/favicon.svg 200\n/home / 301\n/index.html / 301\n/products /products/ 301\n/ar /ar/ 301\n` +
   CLEAN_PATHS
     .filter(p => p !== '/' && !p.endsWith('/') && p !== '/404')
     .map(p => `${p}.html ${p} 301`)
