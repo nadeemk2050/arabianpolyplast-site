@@ -829,10 +829,35 @@ ${deep ? deepSections(p, deep) : ''}
   ])) + (deep && deep.faq ? '\n' + ld(faqFromPairs(deep.faq)) : ''));
 }
 
+// Curated "other materials" links per Arabic page. The old code took the first three
+// products in catalogue order, so every Arabic page linked to the same three PET pages and
+// the remaining twelve grades received no internal links at all. Links now follow the
+// material family, which is both more useful to a reader and spreads equity across the set.
+const AR_RELATED = {
+  'pet-bottle-scrap': ['pet-flakes', 'pet-preform-scrap', 'hdpe-scrap'],
+  'pet-flakes': ['pet-bottle-scrap', 'pet-preform-scrap', 'pet-sheet-scrap'],
+  'pet-preform-scrap': ['pet-bottle-scrap', 'pet-flakes', 'pet-sheet-scrap'],
+  'pet-sheet-scrap': ['pet-preform-scrap', 'pet-flakes', 'pp-scrap'],
+  'hdpe-scrap': ['hdpe100-scrap', 'hdpe-pipes-scrap', 'pp-scrap'],
+  'hdpe100-scrap': ['hdpe-pipes-scrap', 'hdpe-scrap', 'pvc-pipe-scrap'],
+  'hdpe-pipes-scrap': ['hdpe100-scrap', 'hdpe-scrap', 'pvc-pipe-scrap'],
+  'pvc-scrap': ['pvc-pipe-scrap', 'upvc-profile-scrap', 'hdpe-pipes-scrap'],
+  'pvc-pipe-scrap': ['pvc-scrap', 'upvc-profile-scrap', 'hdpe-pipes-scrap'],
+  'upvc-profile-scrap': ['pvc-scrap', 'pvc-pipe-scrap', 'pp-scrap'],
+  'pp-scrap': ['ldpe-film', 'hdpe-scrap', 'pc-bottle-scrap'],
+  'ldpe-film': ['pp-scrap', 'hdpe-scrap', 'pet-sheet-scrap'],
+  'pc-bottle-scrap': ['pet-bottle-scrap', 'pp-scrap', 'ldpe-film'],
+  'aluminium-scrap': ['iron-scrap', 'hdpe-scrap', 'pvc-scrap'],
+  'iron-scrap': ['aluminium-scrap', 'pvc-scrap', 'hdpe-scrap']
+};
+
 function arProductPage(p) {
   const a = AR_DEEP[p.slug];
   const shot = photoTag(p.slug, `${a.name} — أرابيان بولي بلاست، ساحة الفرز في بركاء، عُمان`, '(max-width:760px) 100vw, 900px');
-  const related = PRODUCTS.filter(x => x.slug !== p.slug && AR_DEEP[x.slug]).slice(0, 3);
+  const related = (AR_RELATED[p.slug] || [])
+    .filter(slug => AR_DEEP[slug])
+    .map(slug => PRODUCTS.find(x => x.slug === slug))
+    .filter(Boolean);
 
   const secs = a.sections.map(s => {
     let inner = '';
@@ -867,7 +892,7 @@ ${secs}
 <h2>أسئلة يسألها المشترون</h2>
 <div class="faq-list">${a.faq.map(([q, ans]) => `<details class="faq"><summary>${esc(q)}</summary><p>${esc(ans)}</p></details>`).join('')}</div>
 <h2>مواد أخرى</h2>
-<ul class="tick">${related.map(x => `<li><a href="/ar/products/${x.slug}">${esc(AR_DEEP[x.slug].name)}</a> — ${esc(x.card)}</li>`).join('')}<li><a href="/products/${p.slug}">${esc(p.name)} بالتفصيل الكامل بالإنجليزية</a></li></ul>
+<ul class="tick">${related.map(x => `<li><a href="/ar/products/${x.slug}">${esc(AR_DEEP[x.slug].name)}</a></li>`).join('')}<li><a href="/products/${p.slug}">${esc(p.name)} بالتفصيل الكامل بالإنجليزية</a></li></ul>
 </div></section>
 ${ctaBand()}`;
 
