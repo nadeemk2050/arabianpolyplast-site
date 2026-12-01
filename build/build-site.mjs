@@ -400,7 +400,7 @@ function homePage() {
   <div class="wrap hero-inner">
     <div class="hero-copy">
       <p class="eyebrow">Barka · Sultanate of Oman · since ${esc(SITE.founded)}</p>
-      <h1>Plastic &amp; metal scrap buyers in Oman</h1>
+      <h1>Plastic &amp; metal scrap buyers in Oman — PET, HDPE, PVC &amp; LDPE scrap</h1>
       <p class="lead">PET bottle scrap, PC bottle scrap, PET flakes, HDPE, HDPE 100 pipes, PVC, UPVC profiles, PP, LDPE film, aluminium and iron scrap — bought, processed and exported from Barka to the GCC and worldwide.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="/contact">Request a quote</a>
@@ -718,6 +718,18 @@ function sellScrapPage() {
       <p class="form-status" role="status" aria-live="polite"></p>
     </form>
   </div>
+</div></section>
+<section class="section"><div class="wrap">
+  <div class="section-head"><p class="eyebrow">Popular searches</p><h2>Sell plastic scrap in Oman</h2></div>
+  <ul class="chips">
+    <li><a href="/scrap-oman">scrap buyer in Oman</a></li>
+    <li><a href="/products/pet-bottle-scrap">PET bottle scrap in Oman</a></li>
+    <li><a href="/products/hdpe-scrap">HDPE scrap in Oman</a></li>
+    <li><a href="/products/ldpe-film">LDPE film scrap in Oman</a></li>
+    <li><a href="/products/pvc-scrap">PVC scrap in Oman</a></li>
+    <li><a href="/products/pp-scrap">PP scrap in Oman</a></li>
+    <li><a href="/products/pet-flakes">PET flakes in Oman</a></li>
+  </ul>
 </div></section>`;
   return layout({
     title: 'Sell plastic scrap in Oman — Arabian Polyplast buys',
@@ -939,6 +951,19 @@ ${OMAN_PAGE.sections.map(s => `<article class="card"><h2>${esc(s.h)}</h2><p>${es
 <section class="section section-alt"><div class="wrap">
   <div class="section-head"><h2>Scrap types we handle</h2></div>
   <div class="grid cards-3">${PRODUCTS.map(productCard).join('')}</div>
+</div></section>
+<section class="section"><div class="wrap">
+  <div class="section-head"><p class="eyebrow">Popular searches</p><h2>Scrap we buy in Oman</h2></div>
+  <ul class="chips">
+    <li><a href="/products/pet-bottle-scrap">PET bottle scrap in Oman</a></li>
+    <li><a href="/products/hdpe-scrap">HDPE scrap in Oman</a></li>
+    <li><a href="/products/ldpe-film">LDPE film scrap in Oman</a></li>
+    <li><a href="/products/pvc-scrap">PVC scrap in Oman</a></li>
+    <li><a href="/products/pp-scrap">PP scrap in Oman</a></li>
+    <li><a href="/products/pet-flakes">PET flakes in Oman</a></li>
+    <li><a href="/products/upvc-profile-scrap">UPVC profile scrap in Oman</a></li>
+    <li><a href="/sell-scrap">sell plastic scrap in Oman</a></li>
+  </ul>
 </div></section>
 ${ctaBand()}`;
   return layout({
