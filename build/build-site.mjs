@@ -392,6 +392,23 @@ function ctaBand() {
 </section>`;
 }
 
+// The Arabic pages previously ended with the English band above. The secondary button points at
+// WhatsApp rather than /sell-scrap because that page only exists in English.
+function ctaBandAr() {
+  return `<section class="cta-band" dir="rtl">
+  <div class="wrap cta-inner">
+    <div>
+      <h2>تحتاج سعراً لشحنة محددة؟</h2>
+      <p>أرسل نوع المادة والكمية وميناء الوصول — نرد بالصور والعينة وعرض سعر نهائي.</p>
+    </div>
+    <div class="cta-actions">
+      <a class="btn btn-primary" href="/ar/contact">اطلب عرض سعر</a>
+      <a class="btn btn-outline" href="https://wa.me/${esc(SITE.whatsapp.replace(/\D/g, ''))}" target="_blank" rel="noopener">راسلنا على واتساب</a>
+    </div>
+  </div>
+</section>`;
+}
+
 // ---------------------------------------------------------------- pages
 function homePage() {
   const heroShot = photoTag('hero', 'The Arabian Polyplast Trading L.L.C. sign at our scrap yard in Barka, Oman — buyers of plastic, rubber, paper and metal waste', '(max-width:980px) 100vw, 520px', true);
@@ -894,7 +911,7 @@ ${secs}
 <h2>مواد أخرى</h2>
 <ul class="tick">${related.map(x => `<li><a href="/ar/products/${x.slug}">${esc(AR_DEEP[x.slug].name)}</a></li>`).join('')}<li><a href="/products/${p.slug}">${esc(p.name)} بالتفصيل الكامل بالإنجليزية</a></li></ul>
 </div></section>
-${ctaBand()}`;
+${ctaBandAr()}`;
 
   return layout({
     title: a.title,
@@ -1032,7 +1049,7 @@ function arHome() {
   <div class="section-head"><h2>${esc(AR.home.services)}</h2></div>
   <div class="grid cards-2">${SERVICES.map(s => `<article class="card"><h3>${esc(s.title)}</h3><p dir="rtl">${esc(s.text)}</p></article>`).join('')}</div>
 </div></section>
-${ctaBand()}`;
+${ctaBandAr()}`;
   return layout({
     title: AR.home.title,
     desc: 'شراء وتصدير خردة البلاستيك والمعادن في سلطنة عُمان: PET وHDPE وPVC وUPVC والألمنيوم والحديد من بركاء إلى الخليج والعالم عبر صحار ومسقط.',
