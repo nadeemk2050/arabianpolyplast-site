@@ -416,9 +416,9 @@ function homePage() {
 <section class="hero">
   <div class="wrap hero-inner">
     <div class="hero-copy">
-      <p class="eyebrow">Barka · Sultanate of Oman · since ${esc(SITE.founded)}</p>
+      <p class="eyebrow">Arabian Polyplast · Barka, Sultanate of Oman · since ${esc(SITE.founded)}</p>
       <h1>Plastic &amp; metal scrap buyers in Oman — PET, HDPE, PVC &amp; LDPE scrap</h1>
-      <p class="lead">PET bottle scrap, PC bottle scrap, PET flakes, HDPE, HDPE 100 pipes, PVC, UPVC profiles, PP, LDPE film, aluminium and iron scrap — bought, processed and exported from Barka to the GCC and worldwide.</p>
+      <p class="lead"><strong>Arabian Polyplast</strong> buys, processes and exports PET bottle scrap, PC bottle scrap, PET flakes, HDPE, HDPE 100 pipes, PVC, UPVC profiles, PP, LDPE film, aluminium and iron scrap from Barka, Oman to the GCC and worldwide.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="/contact">Request a quote</a>
         <a class="btn btn-outline" href="/sell-scrap">Sell your scrap</a>
@@ -474,7 +474,7 @@ function homePage() {
 
 ${ctaBand()}`;
   return layout({
-    title: 'Plastic Scrap in Oman | Buyers of PET, HDPE, PVC & Metal',
+    title: 'Arabian Polyplast | Plastic Scrap in Oman — PET, HDPE, PVC',
     desc: SITE.description,
     canonical: url('/'),
     hreflang: { en: url('/'), ar: url('/ar/') },
